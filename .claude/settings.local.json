@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__mui-mcp__fetchDocs",
+      "mcp__mui-mcp__useMuiDocs"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
