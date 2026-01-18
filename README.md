@@ -21,6 +21,7 @@ A modern, responsive flight search application built with React, TypeScript, and
 - **Routing**: React Router v6
 - **Date Handling**: Day.js with Material-UI date pickers
 - **API Integration**: Axios with interceptors for Amadeus API
+- **Performance Optimization**: Custom useDebounce hook for API call optimization
 - **Build Tool**: Vite
 - **Styling**: Emotion (CSS-in-JS) via MUI
 
@@ -59,6 +60,8 @@ src/
 │   └── index.ts               # Flight and location type interfaces
 ├── utils/                     # Utility functions
 │   └── helper.ts              # Data transformation and formatting utilities
+├── hooks/                     # Custom React hooks
+│   └── useDebounce.ts         # Debounce hook for optimizing API calls
 ├── App.tsx                    # Main app component with routing
 ├── main.tsx                   # App entry point with providers
 └── index.css                  # Global styles
@@ -67,11 +70,12 @@ src/
 ## Key Components
 
 ### FlightSearch
-- Autocomplete inputs for origin and destination airports
+- Autocomplete inputs for origin and destination airports with debounced search optimization
 - Date pickers for departure and return dates
 - Passenger counter with increment/decrement controls
 - One-way vs round-trip toggle
 - Form validation and error handling
+- useDebounce hook implementation for optimized location API calls
 
 ### FlightCard
 - Displays flight details including times, duration, and stops
