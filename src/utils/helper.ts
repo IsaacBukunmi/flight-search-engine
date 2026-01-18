@@ -34,6 +34,28 @@ const parseDuration = (pt: string) => {
     return `${Math.floor(dur.asHours())}h ${dur.minutes()}m`;
 };
 
+// Helper function to calculate layover information
+const calculateLayovers = (segments: any[]) => {
+    if (segments.length <= 1) return [];
+    
+    const layovers = [];
+    for (let i = 0; i < segments.length - 1; i++) {
+        const currentSegment = segments[i];
+        const nextSegment = segments[i + 1];
+        
+        const arrivalTime = dayjs(currentSegment.arrival.at);
+        const departureTime = dayjs(nextSegment.departure.at);
+        const layoverDuration = departureTime.diff(arrivalTime, 'minutes');
+        
+        layovers.push({
+            location: currentSegment.arrival.iataCode,
+            duration: Math.floor(layoverDuration / 60) + 'h ' + (layoverDuration % 60) + 'm'
+        });
+    }
+    
+    return layovers;
+};
+
 // Helper function to convert amadeus flight data into a simplified flight data
 export const transformFlightSearchData = (rawFlightData: any): FlightSearchData[] => {
     const transformedFlights = rawFlightData.map((flight: any) => {
@@ -43,7 +65,7 @@ export const transformFlightSearchData = (rawFlightData: any): FlightSearchData[
             id: flight.id, 
             price: parseFloat(flight.price.total),
             currency: flight.price.currency,
-            airlineCode: flight.validatingAirlineCodes[0], // For logo display
+            airlineCode: flight.validatingAirlineCodes[0], 
             
             // Outbound details
             outbound: {
@@ -53,6 +75,7 @@ export const transformFlightSearchData = (rawFlightData: any): FlightSearchData[
                 arrivalTime: outbound.segments[outbound.segments.length - 1].arrival.at,
                 stops: outbound.segments.length - 1, 
                 duration: parseDuration(outbound.duration),
+                layovers: calculateLayovers(outbound.segments),
             },
 
             // Return details (if round-trip)
@@ -61,6 +84,7 @@ export const transformFlightSearchData = (rawFlightData: any): FlightSearchData[
             arrivalTime: returnLeg.segments[returnLeg.segments.length - 1].arrival.at,
             stops: returnLeg.segments.length - 1,
             duration: parseDuration(returnLeg.duration),
+            layovers: calculateLayovers(returnLeg.segments),
             } : null,
 
             // Metadata for Filtering

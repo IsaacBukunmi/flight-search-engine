@@ -1,4 +1,4 @@
-import { alpha, Autocomplete, Box, Button, Container, IconButton, Paper, Stack, TextField, Typography } from "@mui/material"
+import { alpha, Autocomplete, Box, Button, IconButton, Paper, Stack, TextField, Typography } from "@mui/material"
 import { ArrowRightLeft, MapPin, MoveRight, Plane, PlaneLanding, PlaneTakeoff, Plus, Minus, Users } from "lucide-react"
 import { LocalizationProvider, DatePicker } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -7,6 +7,7 @@ import dayjs, { Dayjs } from 'dayjs';
 import { useLocations } from "./hooks/useLocations";
 import type { FlightSearchParams } from "../../types";
 import { useSearchParams } from "react-router-dom";
+import { useDebounce } from "../../hooks/useDebounce";
 
 const FlightSearch = ({onSearch}:{onSearch: (args: FlightSearchParams) => void  }) => {
     const [searchParams] = useSearchParams();
@@ -22,8 +23,12 @@ const FlightSearch = ({onSearch}:{onSearch: (args: FlightSearchParams) => void  
     const [searchAttempted, setSearchAttempted] = useState(false)
     const [passengers, setPassengers] = useState(1)
 
-    const { data: originLocations, isLoading: isLoadingOriginLocation } = useLocations(originLocationValue);
-    const { data: destinationLocations, isLoading: isLoadingDestinationLocation } = useLocations(destinationLocationValue);
+    // This calls the search api only after 500ms.
+    const originDebouncedSearch = useDebounce(originLocationValue, 500);
+    const destinationDebouncedSearch = useDebounce(destinationLocationValue, 500);
+
+    const { data: originLocations, isLoading: isLoadingOriginLocation } = useLocations(originDebouncedSearch);
+    const { data: destinationLocations, isLoading: isLoadingDestinationLocation } = useLocations(destinationDebouncedSearch);
 
     // Auto-fill form from URL params on load
     useEffect(() => {
@@ -73,6 +78,7 @@ const FlightSearch = ({onSearch}:{onSearch: (args: FlightSearchParams) => void  
     const handleFlightTypeChange = () => {
         if(flightType === 'round-trip'){
             setFlightType('one-way')
+            setReturnDate(null)
         }else{
             setFlightType('round-trip')
         }
@@ -81,19 +87,11 @@ const FlightSearch = ({onSearch}:{onSearch: (args: FlightSearchParams) => void  
     
     return (
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-             <Box
-                // sx={{
-                //     backgroundImage: 'url(../../../public/images/plane-illustration.png)',
-                //     backgroundSize: 'cover',
-                //     backgroundPosition: 'center',
-                //     backgroundRepeat: 'no-repeat',
-                //     minHeight: '20vh'
-                // }}
-            >
+             <Box>
                 <Paper 
                     elevation={0}
                     sx={{
-                        p:4,
+                        p: { xs: 2, sm: 4 },
                         borderRadius: 4, 
                     }}
                 >
@@ -104,10 +102,10 @@ const FlightSearch = ({onSearch}:{onSearch: (args: FlightSearchParams) => void  
                         }}
                     >
                         <Stack 
-                            direction={"row"} 
-                            alignItems={"center"} 
+                            direction={{ xs: "column", sm: "row" }}
+                            alignItems={{ xs: "flex-start", sm: "center" }}
                             marginBottom={3} 
-                            gap={4} 
+                            gap={{ xs: 2, sm: 4 }}
                             width="100%"
                         >
                             {/* Flight Type Toggle */}
@@ -182,21 +180,9 @@ const FlightSearch = ({onSearch}:{onSearch: (args: FlightSearchParams) => void  
                                 </Stack>
                             </Stack>
                         </Stack>
-                        {/* <Button 
-                                variant="text" 
-                                startIcon={<ArrowRightLeft />}
-                                sx={{ 
-                                    px: 4, 
-                                    py: 1.5,
-                                    minWidth: { md: '160px' },
-                                    height:55
-                                }}
-                            >
-                                Round Trip
-                            </Button> */}
                         <Stack 
                             direction={{ xs: 'column', md: 'row' }} 
-                            spacing={1} 
+                            spacing={{xs:3, sm:1}} 
                             alignItems="top"
                         >
                             {/* Origin Input */}

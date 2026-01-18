@@ -30,10 +30,10 @@ export const useFlights = (params: FlightSearchParams) => {
       const { data } = await amadeusClient.get('/v2/shopping/flight-offers', {
         params: requestParams,
       });
-      console.log(data.data)
+      console.log(data.data.slice(0, 10))
       return transformFlightSearchData(data.data); 
     },
-    enabled: !!params.origin && !!params.destination, // Only run if we have inputs
+    enabled: !!params.origin && !!params.destination, 
     staleTime: 1000 * 60 * 5, // Cache results for 5 minutes
   });
 };

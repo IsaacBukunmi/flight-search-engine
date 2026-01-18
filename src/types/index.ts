@@ -6,6 +6,11 @@ export interface FlightSearchParams {
     adults: number;
 }
 
+export interface LayoverInfo {
+    location: string;
+    duration: string;
+}
+
 export interface FlightSearchData {
     id: string;
     price: number;
@@ -20,6 +25,7 @@ export interface FlightSearchData {
         stops: number;
         origin: string;    
         destination: string;
+        layovers: LayoverInfo[];
     };
     return?: { // Optional for one-way
         departureTime: string;
@@ -28,6 +34,7 @@ export interface FlightSearchData {
         arrivalDate: string;   
         duration: string;
         stops: number;
+        layovers: LayoverInfo[];
     };
     cabin: string;
     numberOfSeats: number;

@@ -1,5 +1,5 @@
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
-import { Paper, Typography, Box, useTheme, Container } from '@mui/material';
+import { Paper, Typography, Box, useTheme } from '@mui/material';
 
 export const PriceTrendGraph = ({ flights }: { flights: any[] }) => {
   const theme = useTheme();
@@ -14,7 +14,7 @@ export const PriceTrendGraph = ({ flights }: { flights: any[] }) => {
     }));
 
   return (
-        <Paper elevation={0} sx={{ p: 3, borderRadius: 4, border: '1px solid', borderColor: 'divider', mb: 4, mt:1 }}>
+        <Paper elevation={0} sx={{ p: {xs:1.5, sm:3}, borderRadius: 4, border: '1px solid', borderColor: 'divider', mb: 4, mt:1 }}>
             <Typography variant="h6" sx={{ mb: 3, fontWeight: 700 }}>Price Trend</Typography>
             <Box sx={{ width: '100%', height: 300 }}>
                 <ResponsiveContainer>

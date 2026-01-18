@@ -2,10 +2,13 @@ import { Box, Pagination } from "@mui/material"
 import type { FlightSearchData } from "../../types"
 import FlightCard from "./FlightCard";
 import { useMemo, useState } from "react";
+import { useAtom } from "jotai/react";
+import { flightsAtom } from "../../store/flightStore";
 
 const ITEMS_PER_PAGE = 15
 
 const FlightList = ({flights}:{flights: FlightSearchData[]}) => {
+    const [savedFlights, setSavedFlights]  = useAtom<FlightSearchData[]>(flightsAtom)
     const [page, setPage] = useState(1)
 
     const pageCount = Math.ceil(flights.length / ITEMS_PER_PAGE)
@@ -16,16 +19,29 @@ const FlightList = ({flights}:{flights: FlightSearchData[]}) => {
     }, [flights, page])
 
     const handlePageChange = (e: React.ChangeEvent<unknown>, value:number) => {
+        console.log(e.target)
         setPage(value)
         window.scrollTo({ top:0, behavior: 'smooth'})
+    }
+
+    const handleSaveFlight = (flight: FlightSearchData) => {
+        const existingFlight = savedFlights.find((sf) => sf.id === flight.id);
+        if(!existingFlight){
+            setSavedFlights((prev) => [...prev, flight])
+        }else{
+            setSavedFlights(prev => prev.filter(f => f.id !== flight.id));
+        }
     }
 
     return (
         <Box paddingBottom={4}>
             {
-                paginatedFlights?.map((flight) => (
-                    <FlightCard key={flight.id} flight={flight as FlightSearchData} />
-                ))
+                paginatedFlights?.map((flight) => {
+                    const isBookmarked = savedFlights?.find(sf => sf.id === flight.id)?.id
+                    return(
+                        <FlightCard key={flight.id} flight={flight as FlightSearchData} isBookmarked={!!isBookmarked} handleSaveFlight={handleSaveFlight} />
+                    )
+                })
             }
             <Box sx={{ mt: 6, display: 'flex', justifyContent: 'center' }}>
                 <Pagination 

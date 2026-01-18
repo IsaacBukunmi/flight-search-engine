@@ -1,5 +1,4 @@
-import { Box, Container, FormControlLabel, Grid, Skeleton, Switch, Typography } from "@mui/material"
-import { HeroSection } from "./HeroSection"
+import { Box, Container, FormControlLabel, Grid, Switch, Typography } from "@mui/material"
 import FlightSearch from "./FlightSearch"
 import FlightList from "./FlightList"
 import type { FlightSearchData, FlightSearchParams } from "../../types"
@@ -20,33 +19,33 @@ const FlightDashboard = () => {
         origin: urlSearchParams.get('origin') || '',
         destination: urlSearchParams.get('destination') || '',
         departureDate: urlSearchParams.get('departureDate') || '',
-        returnDate: urlSearchParams.get('returnDate') ? urlSearchParams.get('returnDate') : '',
+        returnDate: urlSearchParams.get('returnDate') || undefined,
         adults: parseInt(urlSearchParams.get('adults') || '1')
     })
 
     const [filters, setFilters] = useState({
-        priceRange: [0, 3000],
+        priceRange: [0, 3000] as [number, number],
         nonStop: false,
-        selectedAirlines: []
-      });
-
+        selectedAirlines: [] as string[],
+        selectedCabins: [] as string[]
+    });
       
     const [showPriceTrend, setShowPriceTrend] = useState(true);
 
-    console.log(searchParams)
-
     // call useFlight hook with current state
-    const { data: flights, isLoading: loadingFlights, isError, error } = useFlights(searchParams)
+    const { data: flights, isLoading: loadingFlights } = useFlights(searchParams)
 
 
-    const { maxPrice, minPrice, uniqueAirlines } = useMemo(() => {
-        if (!flights?.length) return { maxPrice: 3000, minPrice: 0, uniqueAirlines: [] };
+    const { maxPrice, minPrice, uniqueAirlines, uniqueCabins } = useMemo(() => {
+        if (!flights?.length) return { maxPrice: 3000, minPrice: 0, uniqueAirlines: [], uniqueCabins: [] };
         const prices = flights.map(f => f.price);
         const airlines = Array.from(new Set(flights.map(f => f.airlineCode)));
+        const cabins = Array.from(new Set(flights.map(f => f.cabin)));
         return {
           maxPrice: Math.max(...prices),
           minPrice: Math.min(...prices),
-          uniqueAirlines: airlines
+          uniqueAirlines: airlines,
+          uniqueCabins: cabins
         };
       }, [flights]);
 
@@ -58,10 +57,13 @@ const FlightDashboard = () => {
         const matchesPrice = flight.price >= minPrice && flight.price <= maxPrice;
         const matchesStops = filters.nonStop ? flight.isNonStop : true;
         const matchesAirline = filters?.selectedAirlines?.length > 0 
-          ? filters.selectedAirlines.includes(flight.airlineCode) 
+          ? (filters.selectedAirlines as string[]).includes(flight?.airlineCode) 
+          : true;
+        const matchesCabin = filters?.selectedCabins?.length > 0
+          ? (filters.selectedCabins as string[]).includes(flight?.cabin)
           : true;
           
-        return matchesPrice && matchesStops && matchesAirline;
+        return matchesPrice && matchesStops && matchesAirline && matchesCabin;
       }) || [];
 
     console.log(flights)
@@ -91,7 +93,7 @@ const FlightDashboard = () => {
     }, [maxPrice, minPrice]);
  
     return (
-        <Container maxWidth="xl">
+        <Container maxWidth="xl" sx={{ pb:3 }}>
             <Box>
                 {/* <HeroSection /> */}
                 <FlightSearch onSearch={handleSearch}/>
@@ -113,28 +115,42 @@ const FlightDashboard = () => {
                 {
                     (flights !== undefined && flights?.length > 0) &&
                     <>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py:2 }}>
-                            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                        <Box sx={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            alignItems: { xs: 'flex-start', sm: 'center' },
+                            flexDirection: { xs: 'column', sm: 'row' },
+                            gap: { xs: 1, sm: 0 },
+                            py: 2 
+                        }}>
+                            <Typography variant={"h6"} sx={{ fontWeight: 700 }}>
                                 {filteredFlights?.length ? filteredFlights.length : 0} Results Found
                             </Typography>
                             <FormControlLabel
                                 control={
                                     <Switch 
                                         checked={showPriceTrend} 
-                                        onChange={(e) => setShowPriceTrend(e.target.checked)} 
+                                        onChange={(e) => setShowPriceTrend(e.target.checked)}
+                                        size={"small"}
                                     />
                                 }
                                 label="Price Trend"
+                                sx={{ 
+                                    margin: 0,
+                                    '& .MuiFormControlLabel-label': {
+                                        fontSize: { xs: '0.875rem', sm: '1rem' }
+                                    }
+                                }}
                             />
                         </Box>
                         {
                             showPriceTrend && <PriceTrendGraph flights={filteredFlights as FlightSearchData[] || []}/>
                         }
                         <Grid container spacing={2}> 
-                            <Grid size={3}>
-                                <FlightFilters filters={filters} setFilters={setFilters} maxPrice={maxPrice} minPrice={minPrice} airlines={uniqueAirlines} />    
+                            <Grid size={{ xs: 12, md: 3 }}>
+                                <FlightFilters filters={filters} setFilters={setFilters} maxPrice={maxPrice} minPrice={minPrice} airlines={uniqueAirlines} cabinClasses={uniqueCabins} />    
                             </Grid>
-                            <Grid size={9}>
+                            <Grid size={{ xs: 12, md: 9 }}>
                                 <FlightList flights={filteredFlights as FlightSearchData[]} />    
                             </Grid>
                         </Grid>
