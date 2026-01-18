@@ -4,7 +4,7 @@ import { Paper, Typography, Box, useTheme } from '@mui/material';
 export const PriceTrendGraph = ({ flights }: { flights: any[] }) => {
   const theme = useTheme();
 
-  // Prepare data: Sort by departure time and pick essential fields
+  // Prepare data, and sort by departure time. data to be plotted with prices on y-axis and airlines on x-axis
   const data = [...flights]
     .sort((a, b) => new Date(a.outbound.departureTime).getTime() - new Date(b.outbound.departureTime).getTime())
     .map(f => ({

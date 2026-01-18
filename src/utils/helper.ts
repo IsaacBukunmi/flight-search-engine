@@ -4,6 +4,7 @@ import duration from 'dayjs/plugin/duration';
 
 dayjs.extend(duration);
 
+// helper function to capitalize first word of each string
 export const capitalizeWords = (str: string): string => {
     return str.split(' ').map(word =>
       word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()

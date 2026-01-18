@@ -72,8 +72,6 @@ const FlightSearch = ({onSearch}:{onSearch: (args: FlightSearchParams) => void  
         }
     }, [selectedDestination, destinationLocations]);
 
-    console.log(departureDate)
-
     // Handler to change flight type
     const handleFlightTypeChange = () => {
         if(flightType === 'round-trip'){
@@ -83,7 +81,6 @@ const FlightSearch = ({onSearch}:{onSearch: (args: FlightSearchParams) => void  
             setFlightType('round-trip')
         }
     }
-    
     
     return (
         <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -143,7 +140,7 @@ const FlightSearch = ({onSearch}:{onSearch: (args: FlightSearchParams) => void  
                                             bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1), 
                                             color:"primary.main",
                                             '&:disabled': {
-                                                bgcolor: 'grey.100',
+                                                bgcolor: 'action.hover',
                                                 color: 'grey.400'
                                             },
                                             '&:hover':{

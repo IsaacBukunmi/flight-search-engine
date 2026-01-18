@@ -19,6 +19,7 @@ export const FlightFilters = ({ filters, setFilters, maxPrice, minPrice, airline
     cabins: true
   });
 
+  // toggle filter sections
   const toggleSection = (section: keyof typeof expandedSections) => {
     setExpandedSections(prev => ({
       ...prev,
@@ -26,6 +27,7 @@ export const FlightFilters = ({ filters, setFilters, maxPrice, minPrice, airline
     }));
   };
 
+  // clear filter values
   const handleClearFilters = () => {
     setFilters({
       priceRange: [minPrice, maxPrice],

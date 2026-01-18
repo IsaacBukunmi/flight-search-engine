@@ -18,12 +18,14 @@ const FlightList = ({flights}:{flights: FlightSearchData[]}) => {
         return flights.slice(start, start + ITEMS_PER_PAGE)
     }, [flights, page])
 
+    // Handle page change function
     const handlePageChange = (e: React.ChangeEvent<unknown>, value:number) => {
         console.log(e.target)
         setPage(value)
         window.scrollTo({ top:0, behavior: 'smooth'})
     }
 
+    // Check if flight has been saved, if no, save flight data, if no, remove from saved flight list
     const handleSaveFlight = (flight: FlightSearchData) => {
         const existingFlight = savedFlights.find((sf) => sf.id === flight.id);
         if(!existingFlight){

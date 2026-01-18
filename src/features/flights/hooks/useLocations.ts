@@ -15,6 +15,6 @@ export const useLocations = (keyword: string) => {
       return transformLocationData(data.data); 
     },
     enabled: !!keyword.length, 
-    staleTime: 1000 * 60 * 60, // Locations don't change often; cache for an hour
+    staleTime: 1000 * 60 * 60, // cache for an hour, since location don't change often
   });
 };

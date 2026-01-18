@@ -66,8 +66,6 @@ const FlightDashboard = () => {
         return matchesPrice && matchesStops && matchesAirline && matchesCabin;
       }) || [];
 
-    console.log(flights)
-
     // handle flight search submission
     const handleSearch = (newParams: FlightSearchParams) => {
         setSearchParams(newParams)

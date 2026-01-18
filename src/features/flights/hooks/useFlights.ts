@@ -30,7 +30,6 @@ export const useFlights = (params: FlightSearchParams) => {
       const { data } = await amadeusClient.get('/v2/shopping/flight-offers', {
         params: requestParams,
       });
-      console.log(data.data.slice(0, 10))
       return transformFlightSearchData(data.data); 
     },
     enabled: !!params.origin && !!params.destination, 
